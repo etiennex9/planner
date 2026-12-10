@@ -1,0 +1,2 @@
+<!-- The favicon's calendar (src/Planner.Web/wwwroot/favicon.svg), inside the adaptive icon's safe zone. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 32 32"><g transform="translate(16 16) scale(0.62) translate(-16 -15.5)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="8" y="9" width="16" height="15" rx="2.5"/><path d="M8 14h16M12 7v4M20 7v4"/></g></svg>

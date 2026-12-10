@@ -1,0 +1,6 @@
+@* The pages live in Planner.UI, shared with the Android app. *@
+<Router AppAssembly="typeof(HomePage).Assembly" NotFoundPage="typeof(NotFound)">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+    </Found>
+</Router>

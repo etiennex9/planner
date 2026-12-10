@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="DevelopmentVersion" xml:space="preserve">
+    <value>Development version</value>
+  </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>What’s new</value>
+  </data>
+  <data name="ChangelogDateFormat" xml:space="preserve">
+    <value>MMMM d, yyyy</value>
+  </data>
+  <data name="NotReleasedYet" xml:space="preserve">
+    <value>Not released yet</value>
+  </data>
+  <data name="OlderVersions" xml:space="preserve">
+    <value>Older versions</value>
+  </data>
+  <data name="ChangelogFailed" xml:space="preserve">
+    <value>Couldn’t load the changes.</value>
+  </data>
+  <data name="ChangelogEmpty" xml:space="preserve">
+    <value>No changes to show.</value>
+  </data>
+  <data name="ChangelogDateFormatFirstDay" xml:space="preserve">
+    <value>MMMM d, yyyy</value>
+  </data>
+  <data name="CommitOnGitHub" xml:space="preserve">
+    <value>See this commit on GitHub</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>A new version is available.</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="AppUpdateAvailable" xml:space="preserve">
+    <value>Version {0} of the app is available</value>
+  </data>
+  <data name="AppUpdateDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="AppUpdateInstall" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="AppUpdateDownloading" xml:space="preserve">
+    <value>Downloading version {0}…</value>
+  </data>
+  <data name="AppUpdateDownloadingPercent" xml:space="preserve">
+    <value>Downloading version {0}… {1}%</value>
+  </data>
+  <data name="AppUpdateInstalling" xml:space="preserve">
+    <value>Installing version {0}. The app closes to update: open it again once it’s done.</value>
+  </data>
+  <data name="AppUpdateFailed" xml:space="preserve">
+    <value>Couldn’t install version {0}</value>
+  </data>
+  <data name="AppUpdateChecking" xml:space="preserve">
+    <value>Looking for a newer version…</value>
+  </data>
+  <data name="AppUpToDate" xml:space="preserve">
+    <value>The app is up to date</value>
+  </data>
+  <data name="AppUpdateCheckFailed" xml:space="preserve">
+    <value>Couldn’t look for a newer version</value>
+  </data>
+  <data name="ServerTitle" xml:space="preserve">
+    <value>Choose a server</value>
+  </data>
+  <data name="ServerIntro" xml:space="preserve">
+    <value>Planner works with a server. Use the address below, or type another one.</value>
+  </data>
+  <data name="ServerAddressLabel" xml:space="preserve">
+    <value>Server address</value>
+  </data>
+  <data name="ServerConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ServerConnecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="ServerCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ServerErrorEmpty" xml:space="preserve">
+    <value>Type the server’s address.</value>
+  </data>
+  <data name="ServerErrorInvalid" xml:space="preserve">
+    <value>That isn’t a web address.</value>
+  </data>
+  <data name="ServerErrorHttps" xml:space="preserve">
+    <value>The address must start with https://.</value>
+  </data>
+  <data name="ServerErrorUnreachable" xml:space="preserve">
+    <value>Couldn’t reach the server. Check the address and your connection.</value>
+  </data>
+  <data name="ServerErrorNotPlanner" xml:space="preserve">
+    <value>That server doesn’t answer like a Planner server.</value>
+  </data>
+  <data name="AppTooOldTitle" xml:space="preserve">
+    <value>Update Planner</value>
+  </data>
+  <data name="AppTooOldMessage" xml:space="preserve">
+    <value>This version of the app is too old for the server. Download the latest one.</value>
+  </data>
+  <data name="AppTooOldLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="ServerErrorTooOld" xml:space="preserve">
+    <value>This server needs a newer version of the app.</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsAppUpdate" xml:space="preserve">
+    <value>Update: a newer version of the app is available, in Settings</value>
+  </data>
+  <data name="SettingsSections" xml:space="preserve">
+    <value>Settings sections</value>
+  </data>
+  <data name="SettingsTabApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="SettingsTabAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="SettingsConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="SettingsServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="SettingsTheme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="SettingsThemeHelp" xml:space="preserve">
+    <value>Automatic follows your device.</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="BackToHome" xml:space="preserve">
+    <value>Back to Planner</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Welcome to Planner</value>
+  </data>
+  <data name="HomeEmpty" xml:space="preserve">
+    <value>There’s nothing to plan here yet: Planner’s first features are on their way.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="ServerUnreachable" xml:space="preserve">
+    <value>Can’t reach the server</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsLanguageHelp" xml:space="preserve">
+    <value>Automatic follows your device.</value>
+  </data>
+</root>

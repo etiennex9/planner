@@ -1,0 +1,12 @@
+@page "/"
+@inject IStringLocalizer<Strings> L
+
+@* The home page. Planner's features aren't decided yet: until then, it only says so. *@
+<PageTitle>Planner</PageTitle>
+
+<div class="home">
+    <svg class="mark" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"
+         stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.Calendar" /></svg>
+    <h1>@L["HomeTitle"]</h1>
+    <p>@L["HomeEmpty"]</p>
+</div>

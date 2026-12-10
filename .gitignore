@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
+
+# Tests
+TestResults/
+*.trx
+coverage*.xml
+
+# Local secrets and data
+.env
+/data/
+
+# Release notes written locally to preview Settings → About (docs/versions.md)
+src/Planner.Web/wwwroot/release/
+
+# The Android app's release notes and upload key, when building a release locally (src/Planner.Mobile/README.md)
+src/Planner.Mobile/release/
+*.jks
+*.keystore

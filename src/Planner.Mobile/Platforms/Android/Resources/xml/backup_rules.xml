@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's backup, up to Android 11: everything but the page's session (NativeSessionStore), which lasts a day, and the
+     secure storage (MAUI's SecureStorage), whose key stays on the device, so a copy elsewhere couldn't be read. Android 12
+     and later read data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="planner.session.xml" />
+    <exclude domain="sharedpref" path="io.github.etiennex9.planner.microsoft.maui.essentials.preferences.xml" />
+</full-backup-content>

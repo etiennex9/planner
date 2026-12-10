@@ -1,0 +1,96 @@
+// Renovate (https://docs.renovatebot.com) keeps the dependencies up to date: once a month it opens pull requests for what
+// has a new version, and its Dependency Dashboard issue lists what's pending or waiting for a click. What it covers and how
+// to take its pull requests: docs/dependencies.md.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  timezone: "America/Toronto",
+  // The 20th: after Microsoft's monthly .NET patches (the second Tuesday, so the 14th at the latest), a few days old by then.
+  schedule: ["* * 20 * *"],
+  minimumReleaseAge: "3 days",
+  // A security fix doesn't wait for the schedule: an OSV advisory for a dependency opens its pull request right away.
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    addLabels: ["security"],
+  },
+  packageRules: [
+    {
+      description: "Stay on .NET 11 (supported to 2028-11): no .NET 12 packages or images. Moving is a decision of its own.",
+      matchPackageNames: [
+        "Microsoft.AspNetCore.*",
+        "Microsoft.EntityFrameworkCore.*",
+        "Microsoft.Extensions.*",
+        "Microsoft.Maui.*",
+        "dotnet-ef",
+        "Npgsql.*",
+        "EFCore.NamingConventions",
+        "mcr.microsoft.com/dotnet/**",
+        "dotnet-sdk",
+      ],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "The Android build's JDK is the one .NET for Android asks for: changing it is done by hand.",
+      matchPackageNames: ["java-jdk"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "What the Android app is built with (src/Planner.Mobile and the projects it references): merging it releases the app.",
+      groupName: "Android app packages",
+      matchManagers: ["nuget"],
+      matchPackageNames: [
+        "Microsoft.Maui.*",
+        "Microsoft.AspNetCore.Components.WebView.Maui",
+        "Microsoft.AspNetCore.Components.Web",
+        "Microsoft.Extensions.Localization",
+      ],
+      matchUpdateTypes: ["minor", "patch"],
+    },
+    {
+      description: "The server's and the tests' packages, labelled web only so that merging them doesn't release the Android app (docs/versions.md).",
+      matchManagers: ["nuget"],
+      matchPackageNames: [
+        "!Microsoft.Maui.*",
+        "!Microsoft.AspNetCore.Components.WebView.Maui",
+        "!Microsoft.AspNetCore.Components.Web",
+        "!Microsoft.Extensions.Localization",
+      ],
+      addLabels: ["web only"],
+    },
+    {
+      description: "The server's and the tests' minor and patch updates, in one pull request.",
+      matchManagers: ["nuget"],
+      matchPackageNames: [
+        "!Microsoft.Maui.*",
+        "!Microsoft.AspNetCore.Components.WebView.Maui",
+        "!Microsoft.AspNetCore.Components.Web",
+        "!Microsoft.Extensions.Localization",
+      ],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "server and test packages",
+    },
+    {
+      description: "The images the Dockerfiles build on, together.",
+      matchDatasources: ["docker"],
+      matchFileNames: ["**/Dockerfile"],
+      groupName: "Docker base images",
+    },
+    {
+      description: "nginx's stable lines only (even minors): an odd one is its mainline.",
+      matchPackageNames: ["nginxinc/nginx-unprivileged"],
+      allowedVersions: "/^\\d+\\.\\d*[02468]-alpine$/",
+    },
+    {
+      description: "A new PostgreSQL major needs its data upgraded (pg_upgrade or a dump), so it's done by hand.",
+      matchPackageNames: ["postgres"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      groupName: "GitHub Actions",
+      matchManagers: ["github-actions"],
+    },
+  ],
+}

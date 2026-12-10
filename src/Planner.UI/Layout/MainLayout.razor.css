@@ -1,0 +1,92 @@
+/* The app bar on top, and the page scrolling under it: the body is the scroller, so the bar stays put. */
+.shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 8px 0 16px;
+    background: var(--pl-surface);
+    border-bottom: 1px solid var(--pl-border);
+}
+
+.brand {
+    color: var(--pl-text);
+    font-size: 18px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.status {
+    flex: 1;
+    min-width: 0;
+}
+
+.offline {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pl-warning-bg);
+    color: var(--pl-warning-text);
+    font-size: 13px;
+}
+
+.link {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: 600 13px var(--pl-font);
+    cursor: pointer;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.gear {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--pl-text-muted);
+}
+
+.gear:hover {
+    background: var(--pl-hover);
+    color: var(--pl-text);
+}
+
+.gear:focus-visible {
+    outline: 2px solid var(--pl-accent);
+    outline-offset: -2px;
+}
+
+/* A newer version of the Android app (IAppHost.NewerRelease), which Settings offers. */
+.dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--pl-accent);
+    box-shadow: 0 0 0 2px var(--pl-surface);
+}
+
+.body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: var(--pl-safe-bottom);
+}

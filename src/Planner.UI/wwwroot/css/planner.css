@@ -1,0 +1,138 @@
+/* Global styles for Planner: theme tokens, the page, and the host pages' loading and error states. The components have
+   their own scoped styles (*.razor.css), which use these tokens.
+
+   The theme is <html data-theme="light|dark">, which plannerTheme.js sets before the page paints: the device's, unless
+   Settings chose one. Nothing here asks prefers-color-scheme itself. */
+
+:root {
+    color-scheme: light;
+    --pl-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --pl-bg: #f2f0ea;
+    --pl-surface: #ffffff;
+    --pl-text: #1d1d1b;
+    --pl-text-muted: #5f5e5a;
+    --pl-border: rgba(0, 0, 0, 0.12);
+    --pl-border-strong: rgba(0, 0, 0, 0.22);
+    --pl-hover: rgba(0, 0, 0, 0.05);
+    --pl-selected: rgba(15, 118, 110, 0.08);
+    --pl-accent: #0f766e;
+    --pl-on-accent: #ffffff;
+    --pl-warning-bg: #faeeda;
+    --pl-warning-text: #633806;
+    --pl-good: #27500a;
+    --pl-good-bg: #eaf3de;
+    --pl-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+    --pl-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.12);
+    /* The part of the page under the home indicator. */
+    --pl-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Firefox on Android reports its navigation bar as that part, though the page stops above the bar. */
+@supports (-moz-appearance: none) {
+    :root {
+        --pl-safe-bottom: 0px;
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --pl-bg: #1b1b1a;
+    --pl-surface: #262624;
+    --pl-text: #f1efe8;
+    --pl-text-muted: #b4b2a9;
+    --pl-border: rgba(255, 255, 255, 0.12);
+    --pl-border-strong: rgba(255, 255, 255, 0.24);
+    --pl-hover: rgba(255, 255, 255, 0.07);
+    --pl-selected: rgba(108, 201, 185, 0.1);
+    --pl-accent: #6cc9b9;
+    --pl-on-accent: #04342f;
+    --pl-warning-bg: #412402;
+    --pl-warning-text: #fac775;
+    --pl-good: #97c459;
+    --pl-good-bg: #1f2a12;
+    --pl-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --pl-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    font-family: var(--pl-font);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---- Loading and errors (index.html) ---- */
+
+.pl-splash {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 12px;
+    justify-items: center;
+    color: var(--pl-text-muted);
+    font: 500 15px var(--pl-font);
+}
+
+.pl-splash::before {
+    content: "";
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid var(--pl-border-strong);
+    border-top-color: var(--pl-accent);
+    animation: pl-spin 0.9s linear infinite;
+}
+
+@keyframes pl-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pl-splash::before {
+        animation-duration: 3s;
+    }
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + var(--pl-safe-bottom));
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #fcebeb;
+    color: #791f1f;
+    font: 400 14px var(--pl-font);
+    box-shadow: var(--pl-shadow-lg);
+}
+
+#blazor-error-ui .reload {
+    color: inherit;
+    font-weight: 600;
+}
+
+#blazor-error-ui .dismiss {
+    float: right;
+    cursor: pointer;
+}

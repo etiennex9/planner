@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Backed up: the preferences. Left out: the page's session and the secure storage (the two rule files say which, for
+         Android 11 and older, and 12 and later). localeConfig: the languages Android's own settings offer for the app
+         (Settings → Apps → Planner → Language), which Settings → App → Language sets too. -->
+    <application android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules"
+                 android:localeConfig="@xml/locales_config"
+                 android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+        <!-- Before Android 13, AppCompat keeps the app's language itself (MobileAppHost.SetLanguageAsync). -->
+        <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService" android:enabled="false" android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
+    </application>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

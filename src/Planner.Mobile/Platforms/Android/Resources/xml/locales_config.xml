@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's languages, which Android's settings offer for it (AndroidManifest.xml): Planner.UI's Strings.resx and
+     Strings.fr.resx. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en-CA" />
+    <locale android:name="fr-CA" />
+</locale-config>

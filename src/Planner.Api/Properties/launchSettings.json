@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Planner.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Metrics__Port": "9475"
+      },
+      "applicationUrl": "http://localhost:5190;http://localhost:9475"
+    }
+  }
+}

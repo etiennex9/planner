@@ -1,0 +1,96 @@
+name: planner
+
+# Secrets come from .env (copy .env.example). Passwords go into connection strings: avoid ; = ' and ".
+# "GSS Encryption Mode=Disable": the .NET runtime images have no Kerberos library, so Npgsql's GSS probe only logs an error.
+x-dotnet-env: &dotnet-env
+  DOTNET_ENVIRONMENT: Production
+  TZ: UTC
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: planner
+      POSTGRES_USER: ${POSTGRES_USER:-planner_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      # PostgreSQL 18 images keep data in a versioned subfolder of /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: on first start, the server that initializes the database answers on the socket only, and migrate would fail.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: src/Planner.Migrator/Dockerfile
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__Admin: Host=postgres;Database=planner;Username=${POSTGRES_USER:-planner_admin};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      Roles__WriterPassword: ${PLANNER_WRITER_PASSWORD:?Set PLANNER_WRITER_PASSWORD in .env}
+      Roles__ReaderPassword: ${PLANNER_READER_PASSWORD:?Set PLANNER_READER_PASSWORD in .env}
+      # The api's role for the usage counts (docs/usage.md). Empty: none, and nothing is counted.
+      Roles__UsagePassword: ${PLANNER_USAGE_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Background jobs. There are none yet: it starts, checks its configuration and waits.
+  worker:
+    build:
+      context: .
+      dockerfile: src/Planner.Worker/Dockerfile
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__Planner: Host=postgres;Database=planner;Username=planner_writer;Password=${PLANNER_WRITER_PASSWORD};GSS Encryption Mode=Disable
+    volumes:
+      - data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Planner.Api/Dockerfile
+    environment:
+      <<: *dotnet-env
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Planner: Host=postgres;Database=planner;Username=planner_reader;Password=${PLANNER_READER_PASSWORD};GSS Encryption Mode=Disable
+      ConnectionStrings__Usage: ${PLANNER_USAGE_PASSWORD:+Host=postgres;Database=planner;Username=planner_usage;Password=${PLANNER_USAGE_PASSWORD};GSS Encryption Mode=Disable}
+      Cors__AllowedOrigins__0: ${CORS_ORIGIN:-http://localhost:5183}
+    ports:
+      - "${API_PORT:-8090}:8080"
+      # Its metrics (docs/monitoring.md): /metrics for Prometheus, /health/load for Uptime Kuma.
+      - "${METRICS_PORT:-9474}:9464"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Static Blazor WebAssembly app. Its nginx also forwards /api/ to the api service, which the app calls (same origin, no CORS).
+  web:
+    build:
+      context: .
+      dockerfile: src/Planner.Web/Dockerfile
+    ports:
+      - "${WEB_PORT:-8091}:8080"
+    healthcheck:
+      # The api's /alive through this container's /api/ proxy.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/alive"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  data:

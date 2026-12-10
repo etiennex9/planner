@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The Android app: Planner.UI's pages in a BlazorWebView, with native storage, its own server and updates.
+       Not in Planner.slnx, since building it needs the MAUI Android workload: build it by path (README in this folder). -->
+
+  <PropertyGroup>
+    <!-- Singular: Directory.Build.props sets TargetFramework, which would stop TargetFrameworks from applying. -->
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Planner.Mobile</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <!-- Blazor handles the CSS, not MAUI. -->
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+    <ApplicationTitle>Planner</ApplicationTitle>
+    <!-- Permanent once the app is installed anywhere (and on Google Play): no domain in it. -->
+    <ApplicationId>io.github.etiennex9.planner</ApplicationId>
+    <!-- CI sets both: the name from the day tag and the day's release number, the code from the time (docs/versions.md →
+         Android app releases). -->
+    <ApplicationDisplayVersion>0.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <!-- What CI passes in (docs/versions.md → Android app releases): none of it is in the source, so a fork starts with an
+       empty server. -->
+  <PropertyGroup>
+    <!-- Prefills the first launch's server screen. A debug build points at the local API through adb reverse. -->
+    <PlannerDefaultServer Condition="'$(PlannerDefaultServer)' == '' and '$(Configuration)' == 'Debug'">http://localhost:8090/</PlannerDefaultServer>
+    <!-- owner/name on GitHub, whose releases the app checks for a newer build. -->
+    <PlannerRepository Condition="'$(PlannerRepository)' == ''"></PlannerRepository>
+    <!-- Looks for newer builds and installs them; false also leaves the permissions to install out (Google Play). -->
+    <PlannerUpdateCheck Condition="'$(PlannerUpdateCheck)' == ''">true</PlannerUpdateCheck>
+    <DefineConstants Condition="'$(PlannerUpdateCheck)' == 'true'">$(DefineConstants);PLANNER_SELF_UPDATE</DefineConstants>
+    <!-- Read instead of GitHub's latest release: only to try the update on a phone (README in this folder). -->
+    <PlannerUpdateFeed Condition="'$(PlannerUpdateFeed)' == ''"></PlannerUpdateFeed>
+    <!-- release.json and changelog-*.json from tools/Planner.Release; without them, Settings → About says it's a development version. -->
+    <PlannerReleaseNotesDir Condition="'$(PlannerReleaseNotesDir)' == ''">$(MSBuildProjectDirectory)\release\</PlannerReleaseNotesDir>
+    <!-- Under its own name: a value given with -p can't be changed here. -->
+    <_PlannerReleaseNotes>$([MSBuild]::EnsureTrailingSlash('$(PlannerReleaseNotesDir)'))</_PlannerReleaseNotes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="Planner.DefaultServer" Value="$(PlannerDefaultServer)" />
+    <AssemblyMetadata Include="Planner.Repository" Value="$(PlannerRepository)" />
+    <AssemblyMetadata Include="Planner.UpdateCheck" Value="$(PlannerUpdateCheck)" />
+    <AssemblyMetadata Include="Planner.UpdateFeed" Value="$(PlannerUpdateFeed)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0F766E" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0F766E" BaseSize="96,96" />
+    <MauiAsset Include="$(_PlannerReleaseNotes)*.json" LogicalName="release\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Planner.UI\Planner.UI.csproj" />
+  </ItemGroup>
+
+</Project>

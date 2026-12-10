@@ -1,0 +1,125 @@
+# Planner on TrueNAS: Apps → Discover Apps → ⋮ → Install via YAML, app name "planner".
+#
+# Before pasting, replace:
+#   - every CHANGE_ME_..._PASSWORD, with the same value wherever the same one appears. Use letters and digits only: they
+#     go into connection strings.
+#   - POOL in the host paths, and create them first:
+#     - postgres: its own dataset with the Generic preset (POSIX permissions), owned by 999:999, mode 700. Postgres won't
+#       start in a folder that inherits NFSv4 ACLs (the Apps preset).
+#     - data: owned by 1654:1654 (the worker), each kind of data in a subfolder of its own. NFSv4 ACLs are fine here.
+#   - 30190, if that port is taken. Point the reverse proxy for <your domain> at http://<NAS address>:30190: it serves
+#     the app and, under /api/, the API.
+# And create the planner-db network once, which a Grafana app joins to read the usage counts (docs/usage.md): in System
+# → Shell, `sudo docker network create planner-db`. The app doesn't start without it; to do without, remove postgres's
+# networks and the networks at the end.
+#
+# The images come from the GitHub Container Registry, published by .github/workflows/publish.yml on every push to main.
+# TrueNAS offers Update once a day when one changed. To roll out each push within about 10 minutes instead, run
+# deploy/truenas-autodeploy.py from a cron job (docs/deployment.md).
+#
+# To be alerted when the app is down, point an Uptime Kuma monitor (TrueNAS's apps catalog) at
+# http://<NAS address>:30190/api/health (docs/alerts.md).
+#
+# How the api behaves under load (docs/monitoring.md) is on 30192, which the reverse proxy must not serve: Prometheus
+# scrapes http://<NAS address>:30192/metrics for Grafana, and Uptime Kuma can alert on http://<NAS address>:30192/health/load.
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: planner
+      POSTGRES_USER: planner_admin
+      POSTGRES_PASSWORD: CHANGE_ME_ADMIN_PASSWORD
+    volumes:
+      # PostgreSQL 18 images keep data in a versioned subfolder of /var/lib/postgresql.
+      - type: bind
+        source: /mnt/POOL/apps/planner/postgres
+        target: /var/lib/postgresql
+        bind:
+          create_host_path: false
+    healthcheck:
+      # Over TCP: on first start, the server that initializes the database answers on the socket only, and migrate would fail.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "planner_admin", "-d", "planner"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      default:
+      # Shared with a Grafana app (docs/usage.md), which reads the database there as planner-postgres:5432. Neither app
+      # owns it, so either stops without taking it away from the other; no port is published.
+      planner-db:
+        aliases: [planner-postgres]
+    restart: unless-stopped
+
+  # One-shot: applies migrations, then creates the planner_writer, planner_reader and planner_usage roles (or updates their
+  # passwords).
+  migrate:
+    image: ghcr.io/etiennex9/planner-migrator:latest
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      TZ: UTC
+      ConnectionStrings__Admin: Host=postgres;Database=planner;Username=planner_admin;Password=CHANGE_ME_ADMIN_PASSWORD;GSS Encryption Mode=Disable
+      Roles__WriterPassword: CHANGE_ME_WRITER_PASSWORD
+      Roles__ReaderPassword: CHANGE_ME_READER_PASSWORD
+      # The api's role for the usage counts (docs/usage.md), which writes them and nothing else. Empty: none.
+      Roles__UsagePassword: CHANGE_ME_USAGE_PASSWORD
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Background jobs. There are none yet: it starts, checks its configuration and waits.
+  worker:
+    image: ghcr.io/etiennex9/planner-worker:latest
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      TZ: UTC
+      ConnectionStrings__Planner: Host=postgres;Database=planner;Username=planner_writer;Password=CHANGE_ME_WRITER_PASSWORD;GSS Encryption Mode=Disable
+    volumes:
+      - type: bind
+        source: /mnt/POOL/apps/planner/data
+        target: /data
+        bind:
+          create_host_path: false
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Only the web container reaches the API, under /api/. Its metrics' port is published for Prometheus and Uptime Kuma on
+  # the local network (docs/monitoring.md): change 30192 if it's taken, and never point the reverse proxy at it.
+  api:
+    image: ghcr.io/etiennex9/planner-api:latest
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Production
+      TZ: UTC
+      ConnectionStrings__Planner: Host=postgres;Database=planner;Username=planner_reader;Password=CHANGE_ME_READER_PASSWORD;GSS Encryption Mode=Disable
+      # Who uses the apps (docs/usage.md): installations per version, and web visitors per day. Empty: nothing is counted.
+      ConnectionStrings__Usage: Host=postgres;Database=planner;Username=planner_usage;Password=CHANGE_ME_USAGE_PASSWORD;GSS Encryption Mode=Disable
+    ports:
+      # /metrics and /health/load only (docs/monitoring.md); the API itself isn't served there.
+      - "30192:9464"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/etiennex9/planner-web:latest
+    ports:
+      - "30190:8080"
+    healthcheck:
+      # The api's /alive through this container's /api/ proxy, so the app shows as running once both answer.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/alive"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    restart: unless-stopped
+
+# Created by hand (see the top), for a Grafana app to read the usage counts.
+networks:
+  planner-db:
+    external: true

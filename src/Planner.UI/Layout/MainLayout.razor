@@ -1,0 +1,155 @@
+@inherits LayoutComponentBase
+@implements IAsyncDisposable
+@inject ReleaseNotes Notes
+@inject UpdateCheck Updates
+@inject PlannerApiClient Api
+@inject ThemeSetting Theme
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> L
+@inject IServiceProvider Services
+
+@* Every page's frame: the app bar (Planner, the server unreachable, Settings with a dot for a newer Android app), the offer
+   to reload for a new release, and the page itself in a scrolling body. Asks the server once as the app opens
+   (/client-config), which is also how the server counts its visits (docs/usage.md). *@
+<div class="shell">
+    <header class="bar">
+        <a class="brand" href="">Planner</a>
+        <span class="status" role="status">
+            @if (_reachable == false)
+            {
+                <span class="offline">
+                    @L["ServerUnreachable"]
+                    <button type="button" class="link" @onclick="CheckServerAsync">@L["Retry"]</button>
+                </span>
+            }
+        </span>
+        <a class="gear" href="settings" title="@L["Settings"]"
+           aria-label="@(_host?.NewerRelease is null ? L["Settings"] : L["SettingsAppUpdate"])">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.Settings" /></svg>
+            @if (_host?.NewerRelease is not null)
+            {
+                <span class="dot" aria-hidden="true"></span>
+            }
+        </a>
+    </header>
+    <UpdatePrompt Visible="@Updates.Available" OnReload="Reload" />
+    <main class="body">
+        @Body
+    </main>
+</div>
+
+@code {
+    private const string ModulePath = "./_content/Planner.UI/js/plannerPage.js";
+
+    private IAppHost? _host;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _page;
+    private DotNetObjectReference<MainLayout>? _self;
+    private readonly CancellationTokenSource _life = new();
+
+    /// <summary>Whether the server answered the page's question; null while it's being asked.</summary>
+    private bool? _reachable;
+
+    protected override void OnInitialized()
+    {
+        _host = Services.GetService<IAppHost>();
+        if (_host is not null)
+        {
+            _host.Changed += OnChanged;
+        }
+
+        Updates.Changed += OnChanged;
+        Updates.ReloadDue += Reload;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The saved theme, applied once Blazor runs: the host page's own copy may be missing or stale (ThemeSetting).
+        _ = Theme.LoadAsync();
+        await Task.WhenAll(CheckServerAsync(), StartUpdateCheckAsync());
+    }
+
+    private async Task StartUpdateCheckAsync()
+    {
+        await Notes.LoadReleaseAsync();
+        Updates.Start();
+    }
+
+    private async Task CheckServerAsync()
+    {
+        _reachable = null;
+        try
+        {
+            var answer = await Api.GetClientConfigAsync(_life.Token);
+            // Asked too often is still an answer from the server.
+            _reachable = answer.IsSuccess || answer.Error == ApiError.RateLimited;
+        }
+        catch (OperationCanceledException)
+        {
+            // The page is going away.
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            _self = DotNetObjectReference.Create(this);
+            _page = await _module.InvokeAsync<IJSObjectReference>("attach", _self, CultureInfo.CurrentUICulture.Name);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is going away.
+        }
+    }
+
+    /// <summary>Called by plannerPage.js as the page goes out of sight and comes back.</summary>
+    [JSInvokable]
+    public void OnVisibilityChanged(bool visible) => Updates.SetVisible(visible);
+
+    /// <summary>A new release: asked for with Reload, or by itself while the page is away (<see cref="UpdateCheck"/>).</summary>
+    private void Reload() => _ = InvokeAsync(() => Navigation.Refresh(forceReload: true));
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public async ValueTask DisposeAsync()
+    {
+        await _life.CancelAsync();
+        _life.Dispose();
+        Updates.Changed -= OnChanged;
+        Updates.ReloadDue -= Reload;
+        Updates.Stop();
+        if (_host is not null)
+        {
+            _host.Changed -= OnChanged;
+        }
+
+        try
+        {
+            if (_page is not null)
+            {
+                await _page.InvokeVoidAsync("dispose");
+                await _page.DisposeAsync();
+            }
+
+            if (_module is not null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is going away.
+        }
+
+        _self?.Dispose();
+    }
+}

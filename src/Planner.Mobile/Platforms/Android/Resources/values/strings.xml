@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android itself shows of the app, beside its pages: a widget's name in the picker, a notification channel's name.
+     Everything the pages say is in Planner.UI's Strings.resx. values-fr has the same names (AndroidStringsTests). -->
+<resources>
+    <string name="notifications_general_channel">General</string>
+</resources>
